@@ -1,0 +1,42 @@
+# Папки сборки и бинарные файлы
+bin/
+obj/
+
+# Скрытые папки сред разработки (Visual Studio, VS Code, Rider)
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# Пользовательские настройки и кэш
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.log
+*.cache
+
+# Файлы ОС
+.DS_Store
+Thumbs.db
+
+# Базы данных SQLite, транзакционные журналы и резервные копии миграции
+*.db
+*.db-shm
+*.db-wal
+*.db.bak_*
+*.sqlite
+*.sqlite3
+*.sqlite.bak_*
+
+# Локальные TLS-сертификаты сервера (генерируются автоматически под IP сети)
+server-tls.pfx
+server-tls.san.txt
+server-tls.key
+
+# Папка загруженных файлов клиентов
+Downloads/
+**/Downloads/
+**/Downloads/*
