@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CryptoCourseWork.Client.ViewModels"
+        x:Class="CryptoCourseWork.Client.Views.NewChatDialog"
+        x:DataType="vm:NewChatViewModel"
+        Title="Параметры E2E-шифрования"
+        Icon="/Assets/logo.jpg"
+        Width="420" Height="410"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+  <Border Padding="22" VerticalAlignment="Center">
+    <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" 
+            CornerRadius="18" Padding="24" BoxShadow="0 10 30 0 #12000000">
+      <StackPanel Spacing="16">
+        <!-- Title & Icon -->
+        <DockPanel LastChildFill="True">
+          <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="10" ClipToBounds="True" 
+                  Margin="0,0,12,0" BoxShadow="0 2 6 0 #202563EB">
+            <Image Source="/Assets/logo.jpg" Stretch="UniformToFill"/>
+          </Border>
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="Согласование шифра (E2E)" 
+                       FontWeight="Bold" FontSize="16" Foreground="#0F172A"/>
+            <TextBlock Text="Параметры криптографического ядра" 
+                       FontSize="11" Foreground="#64748B"/>
+          </StackPanel>
+        </DockPanel>
+
+        <!-- Algorithm picker -->
+        <StackPanel Spacing="5">
+          <TextBlock Text="Симметричный шифр (ГОСТ / NIST):" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+          <ComboBox ItemsSource="{Binding Algorithms}" 
+                    SelectedItem="{Binding Algorithm}" 
+                    HorizontalAlignment="Stretch" CornerRadius="10" Background="#F8FAFC" Padding="12,8"/>
+        </StackPanel>
+
+        <!-- Mode picker -->
+        <StackPanel Spacing="5">
+          <TextBlock Text="Режим шифрования (Cipher Mode):" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+          <ComboBox ItemsSource="{Binding Modes}" 
+                    SelectedItem="{Binding Mode}" 
+                    HorizontalAlignment="Stretch" CornerRadius="10" Background="#F8FAFC" Padding="12,8"/>
+        </StackPanel>
+
+        <!-- Padding picker -->
+        <StackPanel Spacing="5">
+          <TextBlock Text="Режим набивки (Padding):" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+          <ComboBox ItemsSource="{Binding Paddings}" 
+                    SelectedItem="{Binding Padding}" 
+                    HorizontalAlignment="Stretch" CornerRadius="10" Background="#F8FAFC" Padding="12,8"/>
+        </StackPanel>
+
+        <!-- Actions -->
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,12,0,0">
+          <Button Content="Отмена" Click="OnCancelClick" HotKey="Escape"
+                  Background="#F1F5F9" Foreground="#475569" CornerRadius="10" Padding="16,8" FontSize="13"/>
+          <Button Content="Применить ➤" Click="OnStartClick" HotKey="Enter"
+                  Background="#2563EB" Foreground="White" FontWeight="SemiBold" CornerRadius="10" Padding="16,8" FontSize="13"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</Window>

@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CryptoCourseWork.Client.ViewModels"
+        xmlns:views="using:CryptoCourseWork.Client.Views"
+        x:Class="CryptoCourseWork.Client.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/logo.jpg"
+        Width="540" Height="720"
+        MinWidth="440" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9">
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:LoginViewModel">
+            <views:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ContactsViewModel">
+            <views:ContactsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ChatViewModel">
+            <views:ChatView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <TransitioningContentControl Content="{Binding CurrentView}">
+        <TransitioningContentControl.PageTransition>
+            <CrossFade Duration="0:00:00.12" />
+        </TransitioningContentControl.PageTransition>
+    </TransitioningContentControl>
+</Window>

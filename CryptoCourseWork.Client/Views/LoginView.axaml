@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CryptoCourseWork.Client.ViewModels"
+             x:Class="CryptoCourseWork.Client.Views.LoginView"
+             x:DataType="vm:LoginViewModel"
+             Background="#F1F5F9">
+  <Border VerticalAlignment="Center" HorizontalAlignment="Center" Width="400">
+    <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" 
+            CornerRadius="20" Padding="32,28" BoxShadow="0 20 40 -12 #1F000000">
+      <StackPanel Spacing="18">
+        <!-- App Icon & Branding -->
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <Border Width="80" Height="80" CornerRadius="22" ClipToBounds="True" 
+                  BoxShadow="0 10 25 -4 #402563EB" HorizontalAlignment="Center">
+            <Image Source="/Assets/logo.jpg" Stretch="UniformToFill"/>
+          </Border>
+
+          <TextBlock Text="CryptoMessenger" FontSize="22" FontWeight="Bold" 
+                     Foreground="#0F172A" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+          
+          <Border Background="#EFF6FF" BorderBrush="#DBEAFE" BorderThickness="1" 
+                  CornerRadius="12" Padding="10,3" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="🔒" FontSize="11" VerticalAlignment="Center"/>
+              <TextBlock Text="E2E Encrypted • RC5 / Twofish / DH" FontSize="11" 
+                         FontWeight="Medium" Foreground="#2563EB" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Input Fields -->
+        <StackPanel Spacing="12" Margin="0,4,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Логин" FontSize="12" FontWeight="Medium" Foreground="#475569"/>
+            <TextBox PlaceholderText="Введите ваше имя пользователя" 
+                     Text="{Binding Username}" 
+                     FontSize="14" Padding="12,10"
+                     CornerRadius="10" Background="#F8FAFC" BorderBrush="#CBD5E1"/>
+          </StackPanel>
+          
+          <StackPanel Spacing="4">
+            <TextBlock Text="Пароль" FontSize="12" FontWeight="Medium" Foreground="#475569"/>
+            <TextBox PlaceholderText="Введите пароль" 
+                     PasswordChar="•" 
+                     Text="{Binding Password}" 
+                     FontSize="14" Padding="12,10"
+                     CornerRadius="10" Background="#F8FAFC" BorderBrush="#CBD5E1"/>
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Адрес сервера (API)" FontSize="11" FontWeight="Medium" Foreground="#64748B"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <TextBox Grid.Column="0"
+                       Text="{Binding ServerUrl}"
+                       PlaceholderText="https://192.168.x.x:5051"
+                       FontSize="12" Padding="10,7"
+                       CornerRadius="8" Background="#F8FAFC" BorderBrush="#E2E8F0"/>
+              <Button Grid.Column="1"
+                      Content="🔍 Найти"
+                      Command="{Binding DiscoverServerCommand}"
+                      IsEnabled="{Binding !IsBusy}"
+                      Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1"
+                      Foreground="#1D4ED8" FontSize="11.5" FontWeight="SemiBold"
+                      Padding="10,7" CornerRadius="8"
+                      ToolTip.Tip="Автоматически найти сервер CryptoMessenger в локальной сети (UDP 5052)"/>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Discovered LAN Servers (Require explicit user selection) -->
+        <Border Background="#F8FAFC" BorderBrush="#BFDBFE" BorderThickness="1"
+                CornerRadius="10" Padding="8" IsVisible="{Binding DiscoveredServers.Count}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Обнаруженные серверы в сети (подтвердите выбор):"
+                       FontSize="11" FontWeight="SemiBold" Foreground="#1E40AF"/>
+            <ScrollViewer MaxHeight="140">
+              <ItemsControl ItemsSource="{Binding DiscoveredServers}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:DiscoveredServerOption">
+                    <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1"
+                            CornerRadius="8" Padding="8,6" Margin="0,2">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                          <TextBlock Text="{Binding DisplayTitle}" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding DisplayFingerprint}" FontSize="9.5" Foreground="#475569" FontFamily="Consolas, monospace" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Выбрать"
+                                Command="{Binding $parent[UserControl].((vm:LoginViewModel)DataContext).SelectDiscoveredServerCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#2563EB" Foreground="White"
+                                FontSize="11" FontWeight="SemiBold"
+                                Padding="8,5" CornerRadius="6" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+
+        <!-- Network Discovery / Success Hint -->
+        <Border Background="#ECFDF5" BorderBrush="#6EE7B7" BorderThickness="1"
+                CornerRadius="8" Padding="10,6" IsVisible="{Binding NetworkHint.Length}">
+          <TextBlock Text="{Binding NetworkHint}"
+                     Foreground="#065F46" FontSize="11.5" TextWrapping="Wrap"
+                     HorizontalAlignment="Center"/>
+        </Border>
+
+        <!-- Error Message -->
+        <Border Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" 
+                CornerRadius="8" Padding="10,6" IsVisible="{Binding ErrorMessage.Length}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding ErrorMessage}" 
+                       Foreground="#DC2626" FontSize="12" TextWrapping="Wrap"
+                       HorizontalAlignment="Center"/>
+            <Button Content="🔓 Сбросить сохранённый TLS-отпечаток"
+                    Command="{Binding ResetTlsPinCommand}"
+                    IsVisible="{Binding HasTlsPinError}"
+                    Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1"
+                    Foreground="#991B1B" FontSize="11" FontWeight="SemiBold"
+                    Padding="8,4" CornerRadius="6" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Action Buttons -->
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Stretch" Margin="0,6,0,0">
+          <Button Content="Войти ➤" 
+                  HotKey="Enter"
+                  Command="{Binding LoginCommand}" 
+                  IsEnabled="{Binding !IsBusy}"
+                  Background="#2563EB" Foreground="White" 
+                  CornerRadius="10" Padding="0,11" FontSize="14" FontWeight="SemiBold"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Width="160"/>
+          
+          <Button Content="Регистрация" 
+                  Command="{Binding RegisterCommand}" 
+                  IsEnabled="{Binding !IsBusy}"
+                  Background="#10B981" Foreground="White" 
+                  CornerRadius="10" Padding="0,11" FontSize="14" FontWeight="SemiBold"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Width="164"/>
+        </StackPanel>
+
+        <!-- Busy indicator -->
+        <ProgressBar IsIndeterminate="{Binding IsBusy}" 
+                     IsVisible="{Binding IsBusy}" 
+                     Height="3" CornerRadius="2"/>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

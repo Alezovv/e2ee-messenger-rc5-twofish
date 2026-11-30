@@ -1,0 +1,241 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CryptoCourseWork.Client.ViewModels"
+             xmlns:views="using:CryptoCourseWork.Client.Views"
+             xmlns:friends="using:CryptoCourseWork.Contracts.Friends"
+             x:Class="CryptoCourseWork.Client.Views.ContactsView"
+             x:DataType="vm:ContactsViewModel"
+             Background="#F8FAFC">
+  <Grid Margin="18,14">
+    <DockPanel>
+      <!-- Modern Header -->
+      <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+        <DockPanel LastChildFill="True">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Content="🔄 Обновить" Command="{Binding LoadContactsCommand}"
+                    Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1"
+                    Foreground="#475569" FontSize="12" FontWeight="Medium" CornerRadius="8" Padding="10,6"/>
+            <Button Content="🚪 Выйти" Command="{Binding LogoutCommand}"
+                    Background="#FFF1F2" BorderBrush="#FECACA" BorderThickness="1"
+                    Foreground="#BE123C" FontSize="12" FontWeight="Medium" CornerRadius="8" Padding="10,6"
+                    ToolTip.Tip="Выйти из текущей учетной записи"/>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border Width="34" Height="34" CornerRadius="10" ClipToBounds="True" BoxShadow="0 2 6 0 #202563EB">
+              <Image Source="/Assets/logo.jpg" Stretch="UniformToFill"/>
+            </Border>
+            <StackPanel Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="CryptoMessenger" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Вы вошли как:" FontSize="11" Foreground="#64748B"/>
+                <TextBlock Text="{Binding CurrentUsername}" FontSize="11" FontWeight="Bold" Foreground="#2563EB"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+
+      <!-- Bottom Add Contact Form -->
+      <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,12,0,0">
+      <TextBlock Text="{Binding OutgoingRequestsText}" FontSize="11" Foreground="#64748B"
+                 IsVisible="{Binding HasOutgoingRequests}" Margin="4,0"/>
+      <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1"
+              CornerRadius="14" Padding="8,6" BoxShadow="0 4 12 -2 #0D000000">
+        <DockPanel LastChildFill="True">
+          <Button DockPanel.Dock="Right" Content="+ Отправить заявку"
+                  Command="{Binding AddFriendCommand}"
+                  Background="#2563EB" Foreground="White"
+                  CornerRadius="10" Padding="14,8" FontSize="12.5" FontWeight="SemiBold"
+                  Margin="6,0,0,0"/>
+          <TextBox PlaceholderText="Логин пользователя для добавления в контакты..."
+                   Text="{Binding NewFriendName}"
+                   KeyDown="OnNewFriendKeyDown"
+                   Background="#F8FAFC" BorderBrush="#CBD5E1" CornerRadius="10" Padding="12,8"
+                   FontSize="13"/>
+        </DockPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Main Content ScrollViewer -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12">
+        <!-- Incoming Friend Requests Card -->
+        <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="12" Padding="10"
+                IsVisible="{Binding IncomingRequests.Count}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="📩 Входящие заявки в контакты" FontSize="12.5" FontWeight="Bold" Foreground="#92400E"/>
+            <ItemsControl ItemsSource="{Binding IncomingRequests}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="friends:FriendRequestDto">
+                  <Border Background="#FFFFFF" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,2">
+                    <DockPanel LastChildFill="True">
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Content="✓ Принять"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).AcceptRequestCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#10B981" Foreground="White" FontSize="11.5" FontWeight="SemiBold"
+                                Padding="10,5" CornerRadius="7"/>
+                        <Button Content="✕ Отклонить"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).RejectRequestCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#FEE2E2" Foreground="#B91C1C" FontSize="11.5" FontWeight="SemiBold"
+                                Padding="10,5" CornerRadius="7"/>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="👤" FontSize="15"/>
+                        <TextBlock Text="{Binding FromUsername}" FontSize="13.5" FontWeight="Bold" Foreground="#0F172A"/>
+                        <TextBlock Text="хочет добавить вас в контакты" FontSize="12" Foreground="#64748B"/>
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Active Secret Chat Rooms Card -->
+        <Border Background="#FFFFFF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="14" Padding="10"
+                IsVisible="{Binding ActiveRooms.Count}" BoxShadow="0 2 8 0 #082563EB">
+          <StackPanel Spacing="8">
+            <TextBlock Text="🔐 Активные секретные чаты (Комнаты)" FontSize="12.5" FontWeight="Bold" Foreground="#1E40AF"/>
+            <ItemsControl ItemsSource="{Binding ActiveRooms}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ChatRoomItem">
+                  <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,2">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding PeerUsername}" FontSize="13.5" FontWeight="Bold" Foreground="#0F172A" TextTrimming="CharacterEllipsis"/>
+                          <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="5,1">
+                            <TextBlock Text="{Binding CipherSummary}" FontSize="10" FontWeight="SemiBold" Foreground="#1D4ED8"/>
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ConnectionStatusText}" FontSize="11" Foreground="#475569" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <Button Content="{Binding JoinOrOpenText}"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).JoinRoomCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#2563EB" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                Padding="11,5" CornerRadius="7"/>
+                        <Button Content="Закрыть"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).CloseRoomCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#FFF1F2" BorderBrush="#FECACA" BorderThickness="1"
+                                Foreground="#BE123C" FontSize="11" FontWeight="SemiBold"
+                                Padding="9,5" CornerRadius="7"
+                                ToolTip.Tip="Закрыть секретный чат и удалить сессионный ключ"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Contacts List with Cards -->
+        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14"
+                Padding="8" BoxShadow="0 2 8 0 #06000000" MinHeight="220">
+          <Panel>
+            <!-- Empty list placeholder -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6"
+                        IsVisible="{Binding !Contacts.Count}" Margin="20">
+              <TextBlock Text="💬" FontSize="28" HorizontalAlignment="Center"/>
+              <TextBlock Text="Список контактов пуст" FontWeight="Bold" FontSize="14"
+                         Foreground="#64748B" HorizontalAlignment="Center"/>
+              <TextBlock Text="Отправьте заявку пользователю снизу или примите входящую заявку"
+                         FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Contacts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ContactItem">
+                  <Border Background="#FFFFFF" BorderBrush="#F1F5F9" BorderThickness="0,0,0,1"
+                          Padding="10,8" CornerRadius="10" Margin="0,1">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <!-- Contact item details with Avatar -->
+                      <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center" ClipToBounds="True">
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" BoxShadow="0 2 6 0 #206366F1" VerticalAlignment="Center">
+                          <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                              <GradientStop Color="#6366F1" Offset="0"/>
+                              <GradientStop Color="#4338CA" Offset="1"/>
+                            </LinearGradientBrush>
+                          </Border.Background>
+                          <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="Bold" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" ClipToBounds="True">
+                          <TextBlock Text="{Binding Username}" FontWeight="Bold" FontSize="14" Foreground="#0F172A"
+                                     TextTrimming="CharacterEllipsis"/>
+
+                          <!-- Normal status (no unread) -->
+                          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !HasUnread}">
+                            <Ellipse Width="7" Height="7" Fill="#10B981" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#059669" FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+
+                          <!-- Unread notification badge -->
+                          <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
+                                  CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
+                                  IsVisible="{Binding HasUnread}">
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                              <Ellipse Width="7" Height="7" Fill="#DC2626"/>
+                              <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Bold" Foreground="#DC2626"
+                                         TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                          </Border>
+                        </StackPanel>
+                      </Grid>
+
+                      <!-- Action buttons -->
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Content="Открыть чат 💬"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).OpenChatCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#2563EB" Foreground="White"
+                                FontSize="12" FontWeight="SemiBold"
+                                Padding="11,7" CornerRadius="9" VerticalAlignment="Center"/>
+                        <Button Content="🗑️"
+                                Command="{Binding $parent[views:ContactsView].((vm:ContactsViewModel)DataContext).RemoveFriendCommand}"
+                                CommandParameter="{Binding .}"
+                                Background="#FFF1F2" BorderBrush="#FECACA" BorderThickness="1"
+                                Foreground="#BE123C" FontSize="12"
+                                Padding="8,6" CornerRadius="9" VerticalAlignment="Center"
+                                ToolTip.Tip="Удалить контакт"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    </DockPanel>
+
+    <!-- Floating Auto-Dismiss Toast Notification -->
+    <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
+            Margin="0,0,4,64" MaxWidth="420"
+            Background="#1E293B" BorderBrush="#334155" BorderThickness="1"
+            CornerRadius="12" Padding="12,9"
+            IsVisible="{Binding StatusMessage.Length}"
+            BoxShadow="0 8 20 0 #35000000">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0" Text="🔔" FontSize="14" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" FontSize="12" Foreground="#F8FAFC"
+                   TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="Medium"/>
+        <Button Grid.Column="2" Content="✕" Command="{Binding DismissStatusCommand}"
+                Background="Transparent" Foreground="#94A3B8" FontSize="12" FontWeight="Bold"
+                Padding="4,2" CornerRadius="6" VerticalAlignment="Center"
+                ToolTip.Tip="Скрыть уведомление"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

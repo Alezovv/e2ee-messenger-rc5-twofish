@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CryptoCourseWork.Client.ViewModels"
+             xmlns:conv="using:CryptoCourseWork.Client.Converters"
+             x:Class="CryptoCourseWork.Client.Views.ChatView"
+             x:DataType="vm:ChatViewModel"
+             Background="#F1F5F9">
+  <UserControl.Resources>
+    <conv:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
+    <conv:BoolToAlignmentConverter x:Key="BoolToAlignmentConverter"/>
+    <conv:BoolToCornerRadiusConverter x:Key="BoolToCornerRadiusConverter"/>
+  </UserControl.Resources>
+
+  <DockPanel>
+    <!-- Modern Header -->
+    <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+            Padding="12,9" BoxShadow="0 2 8 0 #0A000000">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center" ColumnSpacing="8">
+          <!-- Col 0: Back button + Avatar -->
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="←"
+                    Command="{Binding LeaveRoomCommand}"
+                    Background="#F1F5F9" Foreground="#334155"
+                    FontSize="16" FontWeight="Bold"
+                    Width="32" Height="32" CornerRadius="16"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    ToolTip.Tip="Отключиться от чата и вернуться к контактам (переписка сохранится)"/>
+
+            <Border Width="34" Height="34" CornerRadius="17" ClipToBounds="True" BoxShadow="0 2 6 0 #202563EB">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Color="#3B82F6" Offset="0"/>
+                  <GradientStop Color="#1D4ED8" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+              <TextBlock Text="{Binding PeerInitial}" FontSize="15" FontWeight="Bold" Foreground="White"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </StackPanel>
+
+          <!-- Col 1: Contact Name -->
+          <TextBlock Grid.Column="1" Text="{Binding PeerName}" FontSize="15" FontWeight="Bold" Foreground="#0F172A"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+          <!-- Col 2: Action Buttons -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Content="🔍 Инфо"
+                    Command="{Binding ToggleInspectorCommand}"
+                    Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1"
+                    Foreground="#1D4ED8" FontSize="11" FontWeight="SemiBold"
+                    Padding="7,5" CornerRadius="8"
+                    ToolTip.Tip="Криптографический инспектор (IV, ключи, HMAC, время)"/>
+            <Button Content="🔄 Шифр"
+                    Click="OnChangeCipherClick"
+                    IsEnabled="{Binding IsRoomActive}"
+                    Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                    Foreground="#334155" FontSize="11" FontWeight="SemiBold"
+                    Padding="7,5" CornerRadius="8"
+                    ToolTip.Tip="Сменить алгоритм или режим шифрования"/>
+            <Button Content="🔒 Закрыть"
+                    Command="{Binding CloseRoomCommand}"
+                    IsVisible="{Binding HasRoom}"
+                    IsEnabled="{Binding IsRoomActive}"
+                    Background="#FFF1F2" BorderBrush="#FECACA" BorderThickness="1"
+                    Foreground="#BE123C" FontSize="11" FontWeight="SemiBold"
+                    Padding="7,5" CornerRadius="8"
+                    ToolTip.Tip="Закрыть секретный чат и уничтожить сессионный ключ"/>
+            <Button Content="🗑️"
+                    Command="{Binding ClearHistoryCommand}"
+                    IsEnabled="{Binding IsRoomActive}"
+                    Background="#FFF1F2" BorderBrush="#FECACA" BorderThickness="1"
+                    Foreground="#BE123C" FontSize="12" FontWeight="SemiBold"
+                    MinWidth="30" HorizontalContentAlignment="Center"
+                    Padding="7,5" CornerRadius="8"
+                    ToolTip.Tip="Очистить историю сообщений"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- Row 2: Full-width Security Status + Safety Number + MITM Verification -->
+        <WrapPanel Orientation="Horizontal">
+          <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                  CornerRadius="8" Padding="6,3" Margin="0,2,6,2" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <Ellipse Width="7" Height="7" Fill="{Binding SessionStatusColor}"/>
+              <TextBlock Text="{Binding SessionStatus}" FontSize="10.5" Foreground="#334155" FontWeight="Medium"
+                         TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1"
+                  CornerRadius="8" Padding="6,3" Margin="0,2,6,2" VerticalAlignment="Center"
+                  ToolTip.Tip="128-битный код безопасности (Safety Number / Key Fingerprint) сессионного ключа. Сверьте его с собеседником для исключения MITM-атак.">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="{Binding KeyFingerprintEmojis}" FontSize="10.5"/>
+              <TextBlock Text="{Binding KeyFingerprint}" FontSize="10" FontWeight="Bold" Foreground="#1E40AF" FontFamily="Consolas, monospace"/>
+              <Button Content="📋"
+                      Click="OnCopySafetyNumberClick"
+                      Background="Transparent" Foreground="#1D4ED8"
+                      FontSize="10.5" Padding="3,0" CornerRadius="4"
+                      ToolTip.Tip="Скопировать 128-битный Safety Number в буфер обмена"/>
+            </StackPanel>
+          </Border>
+
+          <Button Command="{Binding VerifyFingerprintCommand}"
+                  Background="{Binding SafetyVerificationBackground}"
+                  Foreground="{Binding SafetyVerificationForeground}"
+                  BorderBrush="#CBD5E1" BorderThickness="1"
+                  CornerRadius="8" Padding="7,3" Margin="0,2,0,2" VerticalAlignment="Center"
+                  FontSize="10.5" FontWeight="SemiBold"
+                  Content="{Binding SafetyVerificationLabel}"
+                  ToolTip.Tip="Нажмите после очной/голосовой сверки Safety Number для подтверждения подлинности ключа собеседника"/>
+        </WrapPanel>
+
+        <!-- Collapsible Crypto Inspector Drawer -->
+        <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1"
+                CornerRadius="10" Padding="12,10" Margin="0,4,0,0"
+                IsVisible="{Binding IsInspectorOpen}" BoxShadow="0 4 12 0 #30000000">
+          <StackPanel Spacing="6">
+            <DockPanel LastChildFill="True">
+              <Button DockPanel.Dock="Right" Content="✕" Command="{Binding ToggleInspectorCommand}"
+                      Background="Transparent" Foreground="#94A3B8" FontSize="11" Padding="4,2"/>
+              <TextBlock Text="🛡️ Криптографический Инспектор (Crypto Telemetry)"
+                         FontSize="12" FontWeight="Bold" Foreground="#38BDF8"/>
+            </DockPanel>
+
+            <Grid ColumnDefinitions="*,*,*,*,*" Margin="0,4,0,0">
+              <StackPanel Grid.Column="0" Margin="2">
+                <TextBlock Text="Алгоритм:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorAlgorithm}" FontSize="11" FontWeight="Bold" Foreground="#F8FAFC"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="2">
+                <TextBlock Text="Режим (Mode):" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorMode}" FontSize="11" FontWeight="Bold" Foreground="#F8FAFC"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Margin="2">
+                <TextBlock Text="Набивка:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorPadding}" FontSize="11" FontWeight="Bold" Foreground="#F8FAFC"/>
+              </StackPanel>
+              <StackPanel Grid.Column="3" Margin="2">
+                <TextBlock Text="Длина блока:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorBlockSize}" FontSize="11" FontWeight="Bold" Foreground="#F8FAFC"/>
+              </StackPanel>
+              <StackPanel Grid.Column="4" Margin="2">
+                <TextBlock Text="Длина ключа:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorKeySize}" FontSize="11" FontWeight="Bold" Foreground="#F8FAFC"/>
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="2*,*,*" Margin="0,2,0,0">
+              <StackPanel Grid.Column="0" Margin="2">
+                <TextBlock Text="Вектор IV (HEX):" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorIvHex}" FontSize="10" Foreground="#E2E8F0" FontFamily="Consolas, monospace" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="2">
+                <TextBlock Text="HMAC-SHA256:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorHmacPreview}" FontSize="10" Foreground="#E2E8F0" FontFamily="Consolas, monospace" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Margin="2">
+                <TextBlock Text="Замер времени:" FontSize="9.5" Foreground="#94A3B8"/>
+                <TextBlock Text="{Binding InspectorExecutionTime}" FontSize="11" FontWeight="Bold" Foreground="#4ADE80"/>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Margin="2,2,0,0">
+              <TextBlock Text="Шифротекст (Ciphertext preview):" FontSize="9.5" Foreground="#94A3B8"/>
+              <TextBlock Text="{Binding InspectorCiphertextPreview}" FontSize="10" Foreground="#CBD5E1" FontFamily="Consolas, monospace" TextWrapping="Wrap"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Progress bar when encrypting / sending large files -->
+        <StackPanel Spacing="3" IsVisible="{Binding IsSending}">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" Content="Отменить отправку"
+                    Command="{Binding CancelSendingCommand}"
+                    Background="#FEE2E2" Foreground="#DC2626"
+                    FontSize="10.5" FontWeight="SemiBold" Padding="8,2" CornerRadius="6"/>
+            <TextBlock Text="{Binding SendStatusText}" FontSize="11" Foreground="#1D4ED8" FontWeight="Medium" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ProgressBar Value="{Binding Progress}" Maximum="1" Height="5" CornerRadius="2" Foreground="#2563EB"/>
+        </StackPanel>
+
+        <!-- Progress bar when receiving / decrypting large files -->
+        <StackPanel Spacing="3" IsVisible="{Binding IsReceiving}">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" Content="Отменить получение"
+                    Command="{Binding CancelReceivingCommand}"
+                    Background="#FEE2E2" Foreground="#DC2626"
+                    FontSize="10.5" FontWeight="SemiBold" Padding="8,2" CornerRadius="6"/>
+            <TextBlock Text="{Binding ReceiveStatusText}" FontSize="11" Foreground="#059669" FontWeight="Medium" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ProgressBar Value="{Binding ReceiveProgress}" Maximum="1" Height="5" CornerRadius="2" Foreground="#10B981"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Modern Bottom Input Bar -->
+    <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
+            Padding="14,8" BoxShadow="0 -2 8 0 #06000000" IsVisible="{Binding IsRoomActive}">
+      <StackPanel Spacing="6">
+        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1"
+                CornerRadius="10" Padding="10,6"
+                IsVisible="{Binding HasAttachedFile}">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" Content="✕"
+                    Command="{Binding RemoveAttachmentCommand}"
+                    Background="Transparent" Foreground="#64748B" FontSize="12" FontWeight="Bold"
+                    Padding="6,2" Cursor="Hand" ToolTip.Tip="Убрать прикрепленный файл"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="{Binding AttachedFileIcon}" FontSize="15" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding AttachedFileName}" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="#1E40AF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280"/>
+              <TextBlock Text="• напишите подпись или нажмите ➤" FontSize="11" Foreground="#64748B" VerticalAlignment="Center"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <DockPanel LastChildFill="True">
+          <Button DockPanel.Dock="Left" Content="📎"
+                  Click="OnSendFileClick"
+                  Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1"
+                  Foreground="#475569"
+                  Width="42" Height="42" CornerRadius="21"
+                  FontSize="18" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Margin="0,0,10,0" ToolTip.Tip="Прикрепить файл или изображение к сообщению"/>
+
+          <Button DockPanel.Dock="Right" Content="➤"
+                  Command="{Binding SendTextCommand}"
+                  Background="#2563EB" Foreground="White"
+                  Width="42" Height="42" CornerRadius="21"
+                  FontSize="16" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Margin="10,0,0,0"
+                  ToolTip.Tip="Отправить зашифрованное сообщение"/>
+
+          <TextBox Text="{Binding InputText}"
+                   PlaceholderText="Написать сообщение или подпись к файлу..."
+                   KeyDown="OnInputKeyDown"
+                   Background="#F8FAFC" BorderBrush="#CBD5E1"
+                   CornerRadius="21" Padding="16,10" FontSize="14"/>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Message Bubbles Scroll Area -->
+    <Panel>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8"
+                  IsVisible="{Binding !Messages.Count}" Margin="20">
+        <Border Width="60" Height="60" CornerRadius="30" Background="#EFF6FF" HorizontalAlignment="Center">
+          <TextBlock Text="🔒" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="Сквозное E2E шифрование активно" FontWeight="Bold" FontSize="15"
+                   Foreground="#1E293B" HorizontalAlignment="Center"/>
+        <TextBlock Text="Ключи выработаны по протоколу Диффи–Хеллмана 2048 бит.&#10;Все сообщения и файлы шифруются локально на вашем устройстве."
+                   FontSize="12" Foreground="#64748B" TextAlignment="Center" LineHeight="18" HorizontalAlignment="Center"/>
+      </StackPanel>
+
+      <ScrollViewer x:Name="ChatScrollViewer" Padding="16,12">
+        <ItemsControl ItemsSource="{Binding Messages}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ChatMessageItem">
+              <Panel Margin="0,4">
+                <Border HorizontalAlignment="{Binding IsOutgoing, Converter={StaticResource BoolToAlignmentConverter}}"
+                        Background="{Binding IsOutgoing, Converter={StaticResource BoolToBrushConverter}, ConverterParameter='#DCF8C6|#FFFFFF'}"
+                        CornerRadius="{Binding IsOutgoing, Converter={StaticResource BoolToCornerRadiusConverter}}"
+                        Padding="12,8" MaxWidth="500"
+                        BoxShadow="0 2 4 0 #0E000000">
+                  <StackPanel Spacing="4">
+                    <!-- Image thumbnail if message contains an image -->
+                    <Border CornerRadius="10" ClipToBounds="True"
+                            IsVisible="{Binding HasImage}"
+                            Margin="0,2,0,4" HorizontalAlignment="Left" Background="#CBD5E1">
+                      <Image Source="{Binding ImageBitmap}" MaxWidth="320" MaxHeight="320" Stretch="Uniform"
+                             PointerPressed="OnImagePointerPressed" Cursor="Hand" ToolTip.Tip="Нажмите, чтобы открыть изображение"/>
+                    </Border>
+
+                    <!-- Interactive File Attachment Card -->
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                            CornerRadius="8" Padding="10,8" Margin="0,2,0,4"
+                            IsVisible="{Binding IsFile}">
+                      <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Text="📄" FontSize="20" VerticalAlignment="Center"/>
+                          <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding FileNameOnly}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="#0F172A" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+                            <TextBlock Text="Зашифрованный файл расшифрован" FontSize="10.5" Foreground="#64748B"/>
+                          </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Button Content="💾 Сохранить как..." Click="OnSaveFileAsClick" Tag="{Binding FilePath}"
+                                  Background="#10B981" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                  Padding="10,4" CornerRadius="6"/>
+                          <Button Content="📂 Открыть" Click="OnOpenFileClick" Tag="{Binding FilePath}"
+                                  Background="#2563EB" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                  Padding="10,4" CornerRadius="6"/>
+                          <Button Content="🔍 В папке" Click="OnShowInFolderClick" Tag="{Binding FilePath}"
+                                  Background="#F1F5F9" Foreground="#334155" FontSize="11" FontWeight="Medium"
+                                  Padding="10,4" CornerRadius="6"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Plain text or caption -->
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" Foreground="#0F172A" LineHeight="20"
+                               IsVisible="{Binding HasCaption}"/>
+
+                    <!-- Timestamp and delivery status -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,2,0,0">
+                      <TextBlock Text="{Binding Time, StringFormat='HH:mm'}" FontSize="10.5" Foreground="#64748B"/>
+                      <TextBlock Text="{Binding StatusIcon}" FontSize="10.5" FontWeight="Bold" Foreground="#2563EB" IsVisible="{Binding IsOutgoing}"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>
