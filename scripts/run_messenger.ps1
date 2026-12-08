@@ -7,8 +7,11 @@ Write-Host "   Запуск E2E Мессенджера (RabbitMQ + Сервер 
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$parentDir = Split-Path -Parent $scriptDir
 if (Test-Path "$scriptDir\CryptoCourseWork.slnx") {
     $solutionDir = $scriptDir
+} elseif (Test-Path "$parentDir\CryptoCourseWork.slnx") {
+    $solutionDir = $parentDir
 } elseif (Test-Path "$scriptDir\CryptoCourseWork\CryptoCourseWork.slnx") {
     $solutionDir = "$scriptDir\CryptoCourseWork"
 } else {
@@ -25,7 +28,7 @@ $composeFile = Join-Path $solutionDir "docker-compose.yml"
 if ((Get-Command docker -ErrorAction SilentlyContinue) -and (Test-Path $composeFile)) {
     try {
         Push-Location $solutionDir
-        docker compose up -d 2>&1 | Out-Null
+        cmd /c "docker compose up -d >nul 2>&1"
         Pop-Location
     } catch {
         try { Pop-Location } catch {}

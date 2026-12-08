@@ -19,4 +19,19 @@ public sealed partial class NewChatViewModel : ObservableObject
     public IReadOnlyList<AlgorithmType> Algorithms { get; } = Enum.GetValues<AlgorithmType>();
     public IReadOnlyList<CipherModeDto> Modes { get; } = Enum.GetValues<CipherModeDto>();
     public IReadOnlyList<PaddingModeDto> Paddings { get; } = Enum.GetValues<PaddingModeDto>();
+
+    public string? ModeWarning => Mode switch
+    {
+        CipherModeDto.ECB => "ECB не скрывает повторяющиеся блоки — оставлен для демонстрации, для обычной переписки выберите CBC/CTR/CFB/OFB.",
+        CipherModeDto.RandomDelta => "RandomDelta — экспериментальный режим; для стандартной защиты рекомендуется CBC или CTR.",
+        _ => null
+    };
+
+    public bool HasModeWarning => ModeWarning is not null;
+
+    partial void OnModeChanged(CipherModeDto value)
+    {
+        OnPropertyChanged(nameof(ModeWarning));
+        OnPropertyChanged(nameof(HasModeWarning));
+    }
 }

@@ -145,6 +145,7 @@ public sealed class RabbitMqService : IDisposable
             return existing;
 
         var ch = conn.CreateModel();
+        ch.ConfirmSelect();
         ch.QueueDeclare(queue: QueueName(normalizedUser), durable: true, exclusive: false, autoDelete: false);
         _consumerChannels[normalizedUser] = ch;
         return ch;
@@ -165,6 +166,7 @@ public sealed class RabbitMqService : IDisposable
                     {
                         _publishChannel?.Dispose();
                         _publishChannel = conn.CreateModel();
+                        _publishChannel.ConfirmSelect();
                     }
 
                     string queue = QueueName(normalizedUser);
@@ -181,6 +183,7 @@ public sealed class RabbitMqService : IDisposable
                     props.MessageId = Guid.NewGuid().ToString("N");
 
                     _publishChannel.BasicPublish(exchange: "", routingKey: queue, basicProperties: props, body: body);
+                    _publishChannel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
                     return;
                 }
                 catch (InvalidOperationException)
@@ -366,7 +369,20 @@ public sealed class RabbitMqService : IDisposable
         {
             if (delivery.IsBroker && delivery.Channel is { IsOpen: true } && delivery.DeliveryTag.HasValue)
             {
-                MoveToDlqLocked(delivery.Channel, delivery.Username, Encoding.UTF8.GetBytes(delivery.MessageJson), delivery.DeliveryTag.Value, delivery.MessageKey);
+                try
+                {
+                    MoveToDlqLocked(delivery.Channel, delivery.Username, Encoding.UTF8.GetBytes(delivery.MessageJson), delivery.DeliveryTag.Value, delivery.MessageKey);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[RabbitMQ DLQ Error]: {ex.Message}");
+                    try
+                    {
+                        if (delivery.Channel.IsOpen)
+                            delivery.Channel.BasicNack(delivery.DeliveryTag.Value, multiple: false, requeue: true);
+                    }
+                    catch { }
+                }
             }
             else
             {
@@ -405,6 +421,7 @@ public sealed class RabbitMqService : IDisposable
         props.DeliveryMode = 2;
         props.Expiration = DlqMessageTtlMs.ToString();
         channel.BasicPublish(exchange: "", routingKey: dlq, basicProperties: props, body: body);
+        channel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
         channel.BasicAck(deliveryTag, multiple: false);
         _deliveryAttempts.TryRemove(msgKey, out _);
         Console.WriteLine($"[RabbitMQ] Сообщение {msgKey} для {username} перемещено в DLQ ({dlq}, TTL {DlqMessageTtlMs / 1000} с) после превышения лимита попыток.");

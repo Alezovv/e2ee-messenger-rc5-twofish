@@ -10,9 +10,9 @@ Stop-Process -Name "CryptoCourseWork.Client" -Force -ErrorAction SilentlyContinu
 
 # 2. Завершение окон командных строк лаунчера, сервера и консолей
 $targets = Get-Process -Name cmd, conhost, powershell, pwsh -ErrorAction SilentlyContinue |
-    Where-Object { 
+    Where-Object {
         $_.Id -ne $PID -and (
-            $_.MainWindowTitle -like "*Crypto*" -or 
+            $_.MainWindowTitle -like "*Crypto*" -or
             $_.MainWindowTitle -like "*Launcher*"
         )
     }

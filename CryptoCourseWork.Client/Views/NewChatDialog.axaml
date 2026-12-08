@@ -5,7 +5,7 @@
         x:DataType="vm:NewChatViewModel"
         Title="Параметры E2E-шифрования"
         Icon="/Assets/logo.jpg"
-        Width="420" Height="410"
+        Width="420" MinHeight="410" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         Background="#F1F5F9">
   <Border Padding="22" VerticalAlignment="Center">
@@ -28,7 +28,7 @@
 
         <!-- Algorithm picker -->
         <StackPanel Spacing="5">
-          <TextBlock Text="Симметричный шифр (ГОСТ / NIST):" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+          <TextBlock Text="Симметричный шифр (Symmetric Cipher):" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
           <ComboBox ItemsSource="{Binding Algorithms}" 
                     SelectedItem="{Binding Algorithm}" 
                     HorizontalAlignment="Stretch" CornerRadius="10" Background="#F8FAFC" Padding="12,8"/>
@@ -40,6 +40,11 @@
           <ComboBox ItemsSource="{Binding Modes}" 
                     SelectedItem="{Binding Mode}" 
                     HorizontalAlignment="Stretch" CornerRadius="10" Background="#F8FAFC" Padding="12,8"/>
+          <Border IsVisible="{Binding HasModeWarning}"
+                  Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1"
+                  CornerRadius="8" Padding="10,6" Margin="0,2,0,0">
+            <TextBlock Text="{Binding ModeWarning}" TextWrapping="Wrap" FontSize="11" Foreground="#92400E"/>
+          </Border>
         </StackPanel>
 
         <!-- Padding picker -->
